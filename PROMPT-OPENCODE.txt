@@ -1,0 +1,274 @@
+PROMPT UNTUK OPENCODE — DASHBOARD TEMPLATE NEXT.JS
+======================================================
+Copy-paste perintah di bawah ini ke terminal (Git Bash) kamu:
+
+cd "/c/Users/Raihan Fathan/Downloads/dashboard" && opencode run 'Kamu adalah AI coding agent. Kerjakan tugas berikut LANGKAH DEMI LANGKAH. Jangan loncat. Setiap langkah selesai, verifikasi dulu sebelum lanjut.
+
+═══════════════════════════════════════
+TUGAS: MEMBUAT DASHBOARD TEMPLATE NEXT.JS SIAP PAKAI
+═══════════════════════════════════════
+
+Output akhir: sebuah project Next.js di folder ini yang bisa langsung dipakai sebagai template dashboard untuk project web apa pun. Template harus reusable — tinggal clone/copy, ganti data source, langsung jadi dashboard.
+
+STACK YANG DIGUNAKAN:
+- Next.js 15 (App Router)
+- TypeScript (strict mode)
+- Tailwind CSS v4
+- shadcn/ui (latest, via npx shadcn@latest add)
+- Recharts (untuk chart/grafik)
+- Lucide React (icons, sudah bundled dengan shadcn)
+
+═══════════════════════════════════════
+LANGKAH 1: INISIALISASI PROJECT
+═══════════════════════════════════════
+
+Jalankan:
+```
+npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias "@/*" --no-turbopack
+```
+
+Kalau command di atas gagal karena folder tidak kosong, hapus dulu semua isi folder kecuali file prompt ini, lalu ulangi.
+
+Setelah selesai, pastikan struktur folder:
+- src/app/layout.tsx
+- src/app/page.tsx
+- tailwind.config.ts (atau postcss config untuk Tailwind v4)
+- tsconfig.json
+- package.json
+
+Jalankan `npm run dev` sebentar untuk verifikasi tidak ada error, lalu matikan.
+
+═══════════════════════════════════════
+LANGKAH 2: SETUP SHADCN/UI
+═══════════════════════════════════════
+
+1. Jalankan:
+```
+npx shadcn@latest init
+```
+Pilih:
+- Style: New York
+- Base color: Neutral
+- CSS variables: Yes (untuk theming)
+
+2. Install komponen-komponen ini satu per satu:
+```
+npx shadcn@latest add button
+npx shadcn@latest add card
+npx shadcn@latest add input
+npx shadcn@latest add table
+npx shadcn@latest add dropdown-menu
+npx shadcn@latest add sheet
+npx shadcn@latest add separator
+npx shadcn@latest add badge
+npx shadcn@latest add avatar
+npx shadcn@latest add tabs
+npx shadcn@latest add select
+npx shadcn@latest add dialog
+npx shadcn@latest add tooltip
+npx shadcn@latest add skeleton
+npx shadcn@latest add scroll-area
+```
+
+3. Install Recharts:
+```
+npm install recharts
+```
+
+═══════════════════════════════════════
+LANGKAH 3: BUAT LAYOUT DASHBOARD
+═══════════════════════════════════════
+
+Buat struktur folder:
+```
+src/
+  components/
+    dashboard/
+      sidebar.tsx
+      header.tsx
+      stat-card.tsx
+      chart-card.tsx
+      data-table.tsx
+    ui/          (shadcn components — sudah auto-generated)
+    layouts/
+      dashboard-layout.tsx
+  app/
+    (dashboard)/
+      page.tsx
+      analytics/
+        page.tsx
+      settings/
+        page.tsx
+    layout.tsx
+    page.tsx
+  lib/
+    utils.ts     (sudah ada dari shadcn)
+    data.ts      (mock data untuk demo)
+  hooks/
+    use-mobile.ts
+```
+
+### Dashboard Layout (src/components/layouts/dashboard-layout.tsx):
+
+Buat layout dengan:
+- **Sidebar kiri** (collapsible, width ~240px expanded, ~70px collapsed)
+  - Logo/nama app di atas
+  - Nav items dengan icon + label (Overview, Analytics, Users, Settings, dll)
+  - Active state highlight
+  - Collapse/expand toggle button di bawah
+  - Di mobile: sidebar jadi Sheet (drawer dari kiri)
+- **Header atas** (sticky, height ~56px)
+  - Breadcrumb kiri
+  - Search bar tengah (optional)
+  - User avatar + dropdown kanan
+  - Mobile menu toggle button
+- **Content area** (flex-1, scrollable)
+  - Padding konsisten (p-6 atau p-8)
+  - Max width constraint untuk readability
+
+### Sidebar (src/components/dashboard/sidebar.tsx):
+
+- Gunakan Lucide icons: LayoutDashboard, BarChart3, Users, Settings, HelpCircle
+- Setiap nav item: icon + label + href
+- Active item: background accent + text accent-foreground
+- Collapsed state: hanya icon, tooltip untuk label
+- Props: isCollapsed, onToggle
+- Mobile: render sebagai Sheet content
+
+### Header (src/components/dashboard/header.tsx):
+
+- Kiri: breadcrumb (Home > Current Page)
+- Kanan: Avatar + DropdownMenu (Profile, Settings, Logout)
+- Mobile: hamburger button untuk toggle sidebar Sheet
+- Props: onMenuClick (untuk mobile toggle)
+
+═══════════════════════════════════════
+LANGKAH 4: BUAT KOMPONEN DASHBOARD
+═══════════════════════════════════════
+
+### Stat Card (src/components/dashboard/stat-card.tsx):
+
+Card yang menampilkan satu metrik:
+- Icon (Lucide) di kiri atas
+- Label (misal "Total Revenue")
+- Value (angka besar, misal "$45,231.89")
+- Delta/change (misal "+20.1% from last month") dengan warna hijau (naik) / merah (turun)
+- Props: title, value, change, changeType ("increase" | "decrease"), icon (LucideIcon)
+
+### Chart Card (src/components/dashboard/chart-card.tsx):
+
+Card wrapper untuk chart:
+- Title + optional description di header
+- DropdownMenu untuk filter periode (7d, 30d, 90d, 1y)
+- Children slot untuk chart component
+- Props: title, description?, children, onPeriodChange?
+
+### Data Table (src/components/dashboard/data-table.tsx):
+
+Table dengan:
+- Search input di atas
+- Column headers sortable
+- Pagination di bawah (Previous/Next + page info)
+- Row hover state
+- Props generic: columns (array of {key, label, sortable?}), rows (array of objects), searchable?, pageSize?
+
+═══════════════════════════════════════
+LANGKAH 5: BUAT MOCK DATA
+═══════════════════════════════════════
+
+File: src/lib/data.ts
+
+Buat mock data untuk demo dashboard:
+
+```typescript
+// Stat cards data
+export const statsData = [
+  { title: "Total Revenue", value: "$45,231.89", change: "+20.1%", changeType: "increase", icon: "DollarSign" },
+  { title: "Subscriptions", value: "+2,350", change: "+180.1%", changeType: "increase", icon: "Users" },
+  { title: "Sales", value: "+12,234", change: "+19%", changeType: "increase", icon: "CreditCard" },
+  { title: "Active Now", value: "+573", change: "-201", changeType: "decrease", icon: "Activity" },
+];
+
+// Chart data (revenue over time)
+export const revenueData = [
+  { month: "Jan", revenue: 4000, expenses: 2400 },
+  { month: "Feb", revenue: 3000, expenses: 1398 },
+  // ... 12 bulan
+];
+
+// Table data (recent transactions)
+export const transactionsData = [
+  { id: "INV001", customer: "John Doe", amount: "$250.00", status: "Paid", date: "2024-06-23" },
+  // ... 20+ rows
+];
+```
+
+═══════════════════════════════════════
+LANGKAH 6: BUAT HALAMAN DASHBOARD
+═══════════════════════════════════════
+
+### src/app/(dashboard)/layout.tsx:
+
+Wrapper yang menggunakan DashboardLayout component.
+Semua halaman di dalam (dashboard) group akan otomatis punya sidebar + header.
+
+### src/app/(dashboard)/page.tsx (Overview):
+
+- 4 StatCard di atas (grid 4 kolom desktop, 2 tablet, 1 mobile)
+- 2 ChartCard: Revenue over time (AreaChart) + Expenses breakdown (BarChart)
+- 1 DataTable: Recent transactions
+- Gunakan mock data dari lib/data.ts
+
+### src/app/(dashboard)/analytics/page.tsx:
+
+- Lebih banyak chart: LineChart, PieChart, BarChart
+- Filter periode di header
+- Grid layout 2 kolom untuk chart cards
+
+### src/app/(dashboard)/settings/page.tsx:
+
+- Form settings dengan shadcn Input, Select, Switch
+- Sections: General, Notifications, Appearance
+- Save button dengan toast feedback
+
+### src/app/page.tsx (root):
+
+Redirect ke /dashboard atau tampilkan landing page sederhana dengan link ke dashboard.
+
+═══════════════════════════════════════
+LANGKAH 7: THEMING & DARK MODE
+═══════════════════════════════════════
+
+1. Pastikan CSS variables untuk light/dark sudah ada (dari shadcn init).
+2. Tambahkan ThemeProvider di root layout (src/app/layout.tsx):
+   - Bungkus children dengan ThemeProvider
+   - Simpan preferensi di localStorage
+   - Default: system preference
+3. Tambahkan theme toggle di header (Sun/Moon icon)
+4. Pastikan semua komponen support dark mode (Tailwind dark: prefix)
+
+═══════════════════════════════════════
+LANGKAH 8: FINAL CHECK
+═══════════════════════════════════════
+
+1. Jalankan `npm run build` — harus sukses tanpa error.
+2. Jalankan `npm run dev` — buka browser, verifikasi:
+   - Sidebar collapse/expand berfungsi
+   - Navigasi antar halaman berfungsi
+   - Dark mode toggle berfungsi
+   - Chart muncul dengan data mock
+   - Table pagination berfungsi
+   - Mobile responsive (sidebar jadi drawer)
+3. Kalau ada error, perbaiki.
+
+═══════════════════════════════════════
+CATATAN PENTING:
+- Semua teks UI dalam BAHASA INGGRIS (template universal).
+- Semua komponen harus FULLY TYPED (TypeScript strict).
+- Gunakan Tailwind classes, jangan inline CSS.
+- Komponen harus reusable — props-driven, tidak hardcode data.
+- Jangan gunakan library tambahan selain yang disebut di atas.
+- Setiap file component harus ada di folder yang benar.
+- JANGAN skip langkah. Kerjakan berurutan 1→2→3→4→5→6→7→8.
+- Kalau ada error di satu langkah, perbaiki dulu sebelum lanjut.
+- Di akhir, beri tahu saya: berapa file yang dibuat, apa saja halamannya, dan apakah build sukses.'
